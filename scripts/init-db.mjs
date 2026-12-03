@@ -1,0 +1,7 @@
+import postgres from 'postgres';
+import { readFileSync } from 'node:fs';
+
+const sql = postgres(process.env.DATABASE_URL);
+await sql.unsafe(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+console.log('Schema ready');
+await sql.end();

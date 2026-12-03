@@ -1,0 +1,16 @@
+{
+  "name": "christmas-tree",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:init": "node --env-file=.env.local scripts/init-db.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "postgres": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
