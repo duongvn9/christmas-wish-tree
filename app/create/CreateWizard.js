@@ -52,9 +52,9 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
   const setCharm = (f) => setCharmI((c) => c.map((v, i) => (i === arm ? f(v) : v)));
   const charms = charmI.map((i) => ORNAMENTS[i].emoji).join(',');
   const scene = SCENES[sceneI];
-  const sceneRow = useRef(null);
+  const thumbRow = useRef(null);
   // Keep the picked thumbnail in view when the carousel arrows move past the visible ones.
-  useEffect(() => { sceneRow.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [sceneI, step]);
+  useEffect(() => { thumbRow.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [styleI, sceneI, step]);
 
   return (
     <form className="wizard" action={action ?? createTree}>
@@ -122,8 +122,18 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
             ))}
           </div>
         )}
+        {step === 2 && (
+          <div ref={thumbRow} className="thumb-row trees" role="radiogroup" aria-label="Kiểu cây">
+            {TREE_STYLES.map((s, i) => (
+              <button key={s.id} type="button" role="radio" aria-checked={i === styleI} className={i === styleI ? 'on' : ''} onClick={() => setStyleI(i)}>
+                <img src={s.id === 'snowman' ? '/icons/26c4.png' : `/trees/tree-${s.id}.webp`} alt="" draggable={false} />
+                <span>{s.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {step === 4 && (
-          <div ref={sceneRow} className="scene-row" role="radiogroup" aria-label="Phông nền">
+          <div ref={thumbRow} className="thumb-row" role="radiogroup" aria-label="Phông nền">
             {SCENES.map((s, i) => (
               <button key={s.id} type="button" role="radio" aria-checked={i === sceneI} className={i === sceneI ? 'on' : ''} onClick={() => setSceneI(i)}>
                 <img src={`/scenes/${s.id}-portrait.webp`} alt="" draggable={false} />

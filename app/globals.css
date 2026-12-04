@@ -240,11 +240,12 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 .topper-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .topper-row button { flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; padding: 0; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); cursor: pointer; }
 .topper-row button.on { border: 2px solid var(--gold); background: rgba(232, 194, 122, 0.14); }
-.scene-row { display: flex; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-.scene-row button { flex: none; width: 80px; display: grid; gap: 4px; padding: 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
-.scene-row img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--line); }
-.scene-row button.on { color: var(--cream); }
-.scene-row button.on img { border-color: var(--gold); }
+.thumb-row { display: flex; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.thumb-row button { flex: none; width: 80px; display: grid; gap: 4px; padding: 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.thumb-row img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--line); }
+.thumb-row button.on { color: var(--cream); }
+.thumb-row button.on img { border-color: var(--gold); }
+.thumb-row.trees img { object-fit: contain; padding: 6px; background: rgba(255, 255, 255, 0.06); }
 .arm-tabs { display: flex; justify-content: center; gap: 8px; }
 .arm-tabs button { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); cursor: pointer; }
 .arm-tabs button.on { color: var(--text); border: 2px solid var(--gold); background: rgba(232, 194, 122, 0.14); }
