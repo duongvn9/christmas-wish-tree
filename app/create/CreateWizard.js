@@ -24,19 +24,26 @@ function Carousel({ label, index, total, onMove, children }) {
   );
 }
 
-function SaveButton() {
+function SaveButton({ editing }) {
   const { pending } = useFormStatus();
-  return <button className="btn btn-red btn-block" disabled={pending}>{pending ? 'Đang tạo…' : <>Lưu cây của tôi <Arrow /></>}</button>;
+  const label = editing ? 'Lưu thay đổi' : 'Lưu cây của tôi';
+  return <button className="btn btn-red btn-block" disabled={pending}>{pending ? 'Đang lưu…' : <>{label} <Arrow /></>}</button>;
 }
 
-export default function CreateWizard({ initialStyle, initialName = '' }) {
+const indexOr = (i, fallback) => (i >= 0 ? i : fallback);
+
+// Creates a tree, or edits one when `tree` (its saved fields) and `action` (updateTree bound to its id) are given.
+export default function CreateWizard({ initialStyle, initialName = '', tree, action }) {
+  const editing = !!tree;
+  const saved = tree?.style === 'snowman' ? tree.topper.split(',') : [];
   const [step, setStep] = useState(1);
-  const [name, setName] = useState(initialName);
-  const [styleI, setStyleI] = useState(Math.max(0, TREE_STYLES.findIndex((s) => s.id === initialStyle)));
-  const [topper, setTopper] = useState(TOPPERS[0]);
-  const [charmI, setCharmI] = useState([0, 2]); // ornament index per arm: viewer's left, right
+  const [name, setName] = useState(tree?.name ?? initialName);
+  const [styleI, setStyleI] = useState(indexOr(TREE_STYLES.findIndex((s) => s.id === (tree?.style ?? initialStyle)), 0));
+  const [topper, setTopper] = useState(TOPPERS.includes(tree?.topper) ? tree.topper : TOPPERS[0]);
+  // ornament index per arm: viewer's left, right
+  const [charmI, setCharmI] = useState([0, 2].map((d, i) => indexOr(ORNAMENTS.findIndex((o) => o.emoji === saved[i]), d)));
   const [arm, setArm] = useState(0);
-  const [sceneI, setSceneI] = useState(0);
+  const [sceneI, setSceneI] = useState(indexOr(SCENES.findIndex((s) => s.id === tree?.scene), 0));
   const cycle = (set, len) => (d) => set((i) => (i + d + len) % len);
   const style = TREE_STYLES[styleI];
   // The snowman has no topper; step 3 picks a charm for its arm instead (stored in the same column).
@@ -47,8 +54,8 @@ export default function CreateWizard({ initialStyle, initialName = '' }) {
   const scene = SCENES[sceneI];
 
   return (
-    <form className="wizard" action={createTree}>
-      <WizardHeader title="Cây mới" step={step} total={4} onBack={step > 1 ? () => setStep(step - 1) : null} closeHref="/" />
+    <form className="wizard" action={action ?? createTree}>
+      <WizardHeader title={editing ? 'Sửa cây' : 'Cây mới'} step={step} total={4} onBack={step > 1 ? () => setStep(step - 1) : null} closeHref={editing ? `/t/${tree.id}` : '/'} />
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="style" value={style.id} />
       <input type="hidden" name="topper" value={snowman ? charms : topper} />
@@ -118,7 +125,7 @@ export default function CreateWizard({ initialStyle, initialName = '' }) {
         {step < 4 ? (
           <button type="button" className="btn btn-red btn-block" disabled={!name.trim()} onClick={() => setStep(step + 1)}>Tiếp <Arrow /></button>
         ) : (
-          <SaveButton />
+          <SaveButton editing={editing} />
         )}
       </div>
     </form>

@@ -6,6 +6,7 @@ import { signOut } from '../actions';
 import { TREE_STYLES } from '../catalog';
 import Topper from '../components/Topper';
 import Icon from '../components/Icon';
+import Pencil from '../components/Pencil';
 import Arrow from '../components/Arrow';
 
 export const metadata = { title: 'Cây của tôi · Cây Lời Chúc' };
@@ -40,6 +41,7 @@ export default async function MyTrees() {
                 <span className="nm">{t.name}</span>
                 <span className="count">💌 {t.wishes}</span>
               </Link>
+              <Link href={`/t/${t.id}/edit`} className="edit" aria-label={`Sửa cây ${t.name}`} title="Sửa cây"><Pencil /></Link>
             </li>
           ))}
         </ul>
