@@ -15,7 +15,6 @@ export default async function CreatePage({ searchParams }) {
         <WizardHeader title="Cây mới" step={0} total={4} closeHref="/" />
         <div className="wiz-body sign-in">
           <h2 className="step-title">Đăng nhập để tạo cây</h2>
-          <p className="muted center-text">Cây gắn với tài khoản Google của bạn: mở trên máy nào cũng là chủ cây và đọc được thư. Bạn bè viết lời chúc thì không cần đăng nhập.</p>
           <GoogleSignIn />
         </div>
       </div>
