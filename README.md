@@ -54,3 +54,5 @@ Cây 2D (`public/trees/tree-<kiểu>.webp`, khung 3:4, ngọn ở 10%, chân tá
 nền nỉ xanh của các trang (`public/bg/`), phông nền (`public/scenes/`, mỗi cảnh một ảnh dọc cho điện thoại và một ảnh ngang cho máy tính) và 11 đỉnh cây
 (`public/toppers/`) là ảnh tạo riêng cho dự án bằng ChatGPT. Đỉnh cây vẫn lưu trong DB dạng emoji;
 bảng `TOPPER_ART` trong `app/catalog.js` đổi emoji sang file ảnh.
+
+Nhạc nền (`public/music/o-holy-night.m4a`): "O Holy Night", Peder B. Helland. Phát sau lần chạm đầu tiên, nút loa để bật/tắt (`app/components/Music.js`).

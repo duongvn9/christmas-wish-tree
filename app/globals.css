@@ -53,6 +53,10 @@ button { font: inherit; }
 .icon-btn:disabled { opacity: 0.3; cursor: default; }
 .arrow { width: 1.2em; height: 1.2em; flex: none; transition: transform 0.15s; }
 .icon-btn svg { width: 22px; height: 22px; }
+.music-btn { position: fixed; left: 14px; top: calc(72px + env(safe-area-inset-top)); z-index: 40; width: 36px; height: 36px; backdrop-filter: blur(6px); }
+.music-btn svg { width: 18px; height: 18px; }
+.music-btn[aria-pressed="true"] { color: var(--cream); }
+body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; music keeps playing */
 .btn:not(:disabled):hover .arrow { transform: translateX(3px); }
 
 /* ---------- Scenes ---------- */
