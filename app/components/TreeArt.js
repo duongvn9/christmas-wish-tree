@@ -31,7 +31,7 @@ export default function TreeArt({ style, topper = '⭐', rot, three = false, chi
   if (!s) {
     return (
       <div className={cls}>
-        <Snowman3D rot={rot} onReady={onReady} />
+        <Snowman3D rot={rot} onReady={onReady} charm={topper} />
         {children}
       </div>
     );

@@ -34,7 +34,8 @@ export async function createTree(formData) {
   const name = clean(formData.get('name'), 30);
   if (!name) return;
   const style = oneOf(TREE_STYLES.map((s) => s.id), formData.get('style'));
-  const topper = oneOf(TOPPERS, formData.get('topper'));
+  // Snowmen wear a charm (an ornament) on the arm instead of a topper; same column.
+  const topper = style === 'snowman' ? oneOf(ORNAMENTS.map((o) => o.emoji), formData.get('topper')) : oneOf(TOPPERS, formData.get('topper'));
   const scene = oneOf(SCENES.map((s) => s.id), formData.get('scene'));
   const id = randomBytes(5).toString('base64url'); // 7 chars
   await sql`INSERT INTO trees (id, name, style, topper, scene, owner_uid)

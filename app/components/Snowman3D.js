@@ -1,4 +1,5 @@
 'use client';
+import { useCallback, useEffect, useRef } from 'react';
 import Three3D from './Three3D';
 import { rng, sparkles } from './Tree3D';
 
@@ -8,7 +9,7 @@ const FACE_OFFSET = -Math.PI / 2; // radians to turn the model so its face point
 
 // Softer than the low-poly original: smooth-shaded round parts, powdery snow with a cool sheen,
 // a knit-looking scarf, a snow drift at the feet and twinkling frost glints.
-async function build(THREE, pivot, fixed, env) {
+async function build(THREE, pivot, fixed, env, setCharm) {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
   const { MeshSurfaceSampler } = await import('three/addons/math/MeshSurfaceSampler.js');
@@ -73,11 +74,79 @@ async function build(THREE, pivot, fixed, env) {
   }
   const time = { value: 0 };
   pivot.add(sparkles(THREE, glints, rand, time, 0.032));
+  addCharm(THREE, pivot, model, setCharm);
   return (t) => {
     time.value = t / 1000;
   };
 }
 
-export default function Snowman3D({ rot, onReady }) {
-  return <Three3D rot={rot} build={build} onReady={onReady} />;
+// Charm: the owner's chosen ornament hangs on a thread from the snowman's right stick arm (viewer's left at rot 0).
+// It is a sprite, so it always faces the camera while the snowman turns.
+const CHARM_SIZE = 0.17;
+function addCharm(THREE, pivot, model, setCharm) {
+  let arm; // GLTFLoader strips the dot: Cylinder.002 → Cylinder002
+  model.traverse((o) => { if (o.isMesh && /^Cylinder\.?002/.test(o.name)) arm = o; });
+  if (!arm) return;
+  // Shoulder = arm vertex closest to the vertical axis, hand = farthest; hang the charm 60% of the way out.
+  const pos = arm.geometry.attributes.position;
+  const v = new THREE.Vector3();
+  let near, far;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(arm.matrixWorld);
+    const r = Math.hypot(v.x, v.z);
+    if (!near || r < near.r) near = { r, p: v.clone() };
+    if (!far || r > far.r) far = { r, p: v.clone() };
+  }
+  const hook = near.p.lerp(far.p, 0.6);
+  const center = hook.clone().add(new THREE.Vector3(0, -0.035 - CHARM_SIZE / 2, 0));
+  const thread = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([hook, center.clone().add(new THREE.Vector3(0, CHARM_SIZE * 0.4, 0))]),
+    new THREE.LineBasicMaterial({ color: 0xe8c66a }),
+  );
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+  sprite.scale.setScalar(CHARM_SIZE);
+  sprite.position.copy(center);
+  thread.visible = sprite.visible = false;
+  pivot.add(thread, sprite);
+
+  let shown;
+  setCharm.current = (e) => {
+    if (e === shown) return;
+    shown = e;
+    thread.visible = sprite.visible = false;
+    if (!e?.startsWith('svg:')) return; // old snowman trees stored a topper emoji: no charm
+    const img = new Image();
+    img.onload = () => {
+      if (shown !== e) return; // a newer pick arrived while loading
+      // Rasterize the SVG into a square canvas, keeping its aspect ratio.
+      const N = 256;
+      const k = N / Math.max(img.naturalWidth || N, img.naturalHeight || N);
+      const w = (img.naturalWidth || N) * k;
+      const h = (img.naturalHeight || N) * k;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = N;
+      cv.getContext('2d').drawImage(img, (N - w) / 2, (N - h) / 2, w, h);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      sprite.material.map?.dispose();
+      sprite.material.map = tex;
+      sprite.material.needsUpdate = true;
+      thread.visible = sprite.visible = true;
+    };
+    img.src = `/ornaments/${e.slice(4)}.svg`;
+  };
+}
+
+export default function Snowman3D({ rot, onReady, charm }) {
+  // The scene is built once; charm changes (wizard picker) only swap the sprite's texture.
+  const setCharm = useRef(null);
+  const charmRef = useRef(charm);
+  charmRef.current = charm;
+  const make = useCallback(async (...args) => {
+    const tick = await build(...args, setCharm);
+    setCharm.current?.(charmRef.current);
+    return tick;
+  }, []);
+  useEffect(() => setCharm.current?.(charm), [charm]);
+  return <Three3D rot={rot} build={make} onReady={onReady} />;
 }
