@@ -119,6 +119,16 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
             ))}
           </div>
         )}
+        {step === 4 && (
+          <div className="scene-row" role="radiogroup" aria-label="Phông nền">
+            {SCENES.map((s, i) => (
+              <button key={s.id} type="button" role="radio" aria-checked={i === sceneI} className={i === sceneI ? 'on' : ''} onClick={() => setSceneI(i)}>
+                <img src={`/scenes/${s.id}-portrait.webp`} alt="" draggable={false} />
+                <span>{s.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="wiz-foot">
