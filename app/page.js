@@ -4,14 +4,20 @@ import Scene from './components/Scene';
 import TreeArt from './components/TreeArt';
 import Icon from './components/Icon';
 import Arrow from './components/Arrow';
+import { getSession } from '../lib/session';
 
 const SAMPLE = [['svg:reindeer', 52, 30], ['svg:ornament-red', 60, 26], ['svg:gingerbread-man', 48, 66], ['svg:jingle-bell', 68, 70]];
 
-export default function Home() {
+export default async function Home() {
+  const me = await getSession();
   return (
     <div className="home">
       <header className="home-head">
         <Link href="/" className="brand"><Icon e="🎄" className="brand-icon" /> <span>Cây Lời Chúc</span></Link>
+        <Link href={me ? '/me' : '/create'} className="head-link">
+          {me?.picture && <img src={me.picture} alt="" className="me-avatar sm" referrerPolicy="no-referrer" />}
+          {me ? 'Cây của tôi' : 'Đăng nhập'}
+        </Link>
       </header>
       <section className="hero">
         <span className="badge">✦ Cây lời chúc · Mở thư ngày 25/12</span>

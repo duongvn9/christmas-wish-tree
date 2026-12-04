@@ -1,12 +1,24 @@
+-- Safe to re-run: every statement is idempotent.
+CREATE TABLE IF NOT EXISTS users (
+  uid        TEXT PRIMARY KEY,          -- Firebase Auth uid (Google sign-in)
+  email      TEXT,
+  name       TEXT,
+  picture    TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS trees (
   id         TEXT PRIMARY KEY,
   name       TEXT NOT NULL,
   style      TEXT NOT NULL DEFAULT 'forest',
   topper     TEXT NOT NULL DEFAULT '⭐',
   scene      TEXT NOT NULL DEFAULT 'pines',
-  owner_key  TEXT NOT NULL,
+  owner_uid  TEXT REFERENCES users(uid) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Trees made before sign-in existed: ownership moved from a secret cookie key to the owner's account.
+ALTER TABLE trees ADD COLUMN IF NOT EXISTS owner_uid TEXT REFERENCES users(uid) ON DELETE SET NULL;
+ALTER TABLE trees DROP COLUMN IF EXISTS owner_key;
+CREATE INDEX IF NOT EXISTS trees_owner_uid_idx ON trees(owner_uid);
 CREATE TABLE IF NOT EXISTS wishes (
   id         SERIAL PRIMARY KEY,
   tree_id    TEXT NOT NULL REFERENCES trees(id) ON DELETE CASCADE,

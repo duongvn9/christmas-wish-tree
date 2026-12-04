@@ -3,23 +3,42 @@ import { randomBytes } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import sql from '../lib/db';
-import { setOwnerCookie } from '../lib/owner';
+import { clearSession, getSession, setSession, verifyFirebaseToken } from '../lib/session';
 import { ORNAMENTS, SCENES, TOPPERS, TREE_STYLES } from './catalog';
 
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 const oneOf = (list, v) => (list.includes(v) ? v : list[0]);
 
+// Exchanges a Firebase ID token (from Google sign-in in the browser) for our session cookie.
+export async function signIn(idToken) {
+  let user;
+  try {
+    user = await verifyFirebaseToken(String(idToken));
+  } catch {
+    return { error: 'Đăng nhập không thành công, thử lại nhé.' };
+  }
+  await sql`INSERT INTO users (uid, email, name, picture) VALUES (${user.uid}, ${user.email}, ${user.name}, ${user.picture})
+            ON CONFLICT (uid) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, picture = EXCLUDED.picture`;
+  await setSession(user);
+  return { ok: true };
+}
+
+export async function signOut() {
+  await clearSession();
+  redirect('/');
+}
+
 export async function createTree(formData) {
+  const me = await getSession();
+  if (!me) redirect('/create');
   const name = clean(formData.get('name'), 30);
   if (!name) return;
   const style = oneOf(TREE_STYLES.map((s) => s.id), formData.get('style'));
   const topper = oneOf(TOPPERS, formData.get('topper'));
   const scene = oneOf(SCENES.map((s) => s.id), formData.get('scene'));
   const id = randomBytes(5).toString('base64url'); // 7 chars
-  const ownerKey = randomBytes(16).toString('base64url');
-  await sql`INSERT INTO trees (id, name, style, topper, scene, owner_key)
-            VALUES (${id}, ${name}, ${style}, ${topper}, ${scene}, ${ownerKey})`;
-  await setOwnerCookie(id, ownerKey);
+  await sql`INSERT INTO trees (id, name, style, topper, scene, owner_uid)
+            VALUES (${id}, ${name}, ${style}, ${topper}, ${scene}, ${me.uid})`;
   redirect(`/t/${id}`);
 }
 

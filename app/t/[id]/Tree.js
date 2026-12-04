@@ -37,7 +37,7 @@ function onSurface(shape, i, rot) {
   return { top, left: 50 + Math.sin(a) * shape.halfAt(top) * 0.95, z: Math.cos(a) };
 }
 
-export default function Tree({ tree, wishes, isOwner, ownerKey, initialView, sent }) {
+export default function Tree({ tree, wishes, isOwner, signedIn, initialView, sent }) {
   const [view, setView] = useState(initialView);
   const [page, setPage] = useState(0);
   const [rot, setRot] = useState(0);
@@ -140,12 +140,8 @@ export default function Tree({ tree, wishes, isOwner, ownerKey, initialView, sen
             {menu && (
               <div className="menu">
                 <button onClick={shareLink}>🔗 Copy link chia sẻ</button>
-                {isOwner && (
-                  <button onClick={() => copy(`${location.origin}/t/${tree.id}/claim?key=${ownerKey}`, 'Đã copy link chủ cây. Giữ bí mật nhé!')}>
-                    🔑 Link chủ cây (mở trên máy khác)
-                  </button>
-                )}
-                <Link href="/create">🎄 Tạo cây của tôi</Link>
+                {signedIn && <Link href="/me">🎄 Cây của tôi</Link>}
+                <Link href="/create">✨ Tạo cây mới</Link>
               </div>
             )}
           </div>

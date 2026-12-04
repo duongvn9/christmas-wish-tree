@@ -3,24 +3,24 @@
 Tạo cây thông Giáng Sinh ảo, gửi link cho bạn bè, họ viết thư và treo một món trang trí lên cây.
 Thư mặc định **riêng tư**: chỉ chủ cây đọc được, từ 00:00 ngày 25/12 (giờ Việt Nam). Người viết có thể chọn cho mọi người đọc.
 
-Next.js 16 + Postgres, không cần đăng nhập: chủ cây được nhận diện bằng cookie httpOnly cấp lúc tạo cây
-(menu ⋮ → "Link chủ cây" để mở quyền chủ trên máy khác; giữ link này bí mật).
+Next.js 16 + Postgres. Chủ cây đăng nhập bằng Google (Firebase Auth) để tạo cây và mở cây trên máy nào cũng được;
+bạn bè viết lời chúc không cần đăng nhập. Server tự kiểm tra ID token của Firebase rồi cấp cookie phiên httpOnly có ký (`lib/session.js`).
 
 ## Trang
 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `/` | Trang giới thiệu |
-| `/create` | Tạo cây 4 bước: tên → kiểu cây → đỉnh cây → phông nền |
+| `/create` | Đăng nhập Google, rồi tạo cây 4 bước: tên → kiểu cây → đỉnh cây → phông nền |
+| `/me` | Cây của tôi, đăng xuất |
 | `/t/<id>` | Cây: 3D (kéo để xoay) / 2D (12 món mỗi trang), bấm món để đọc thư |
 | `/t/<id>/wish` | Viết lời chúc 3 bước: thư → chọn món → xem trước, ẩn tên / công khai |
-| `/t/<id>/claim?key=…` | Khôi phục quyền chủ cây |
 
 ## Chạy local
 
 ```
 npm install
-cp .env.example .env.local   # sửa DATABASE_URL trỏ tới Postgres bất kỳ
+cp .env.example .env.local   # DATABASE_URL, SESSION_SECRET, cấu hình web Firebase
 npm run db:init              # tạo bảng
 npm run dev
 npm test                     # kiểm tra quy tắc quyền đọc thư
@@ -31,12 +31,13 @@ npm test                     # kiểm tra quy tắc quyền đọc thư
 1. Push repo lên GitHub.
 2. vercel.com → **Add New Project** → import repo → Deploy.
 3. Project trên Vercel → **Storage** → **Create Database** → **Neon** → Connect. Vercel tự thêm `DATABASE_URL`.
-4. Tạo bảng: **Open in Neon** → **SQL Editor** → dán `scripts/schema.sql` → Run.
-5. **Deployments** → **Redeploy**.
+4. Firebase: tạo project, bật **Authentication → Google**, thêm tên miền của site vào **Authorized domains**, đăng ký Web app.
+5. Vercel → **Settings → Environment Variables**: `SESSION_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự) và 4 biến `NEXT_PUBLIC_FIREBASE_*`.
+6. **Deployments** → **Redeploy**. Bảng được tạo lúc build (`vercel-build` chạy `scripts/schema.sql`, chạy lại nhiều lần vẫn an toàn).
 
 ## Icon
 
-Món trang trí và đỉnh cây dùng [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) bản 3D (giấy phép MIT,
+Các icon emoji còn lại dùng [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) bản 3D (giấy phép MIT,
 xem `public/icons/LICENSE`). File đặt tên theo mã Unicode của emoji, ví dụ ⛄ → `public/icons/26c4.png`.
 
 Mô hình người tuyết 3D: ["Snowman - Low Poly"](https://sketchfab.com/3d-models/snowman-low-poly-1390c6cae6b34933a06a88502e284236)

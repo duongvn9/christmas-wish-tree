@@ -27,9 +27,9 @@ function SaveButton() {
   return <button className="btn btn-red btn-block" disabled={pending}>{pending ? 'Đang tạo…' : <>Lưu cây của tôi <Arrow /></>}</button>;
 }
 
-export default function CreateWizard({ initialStyle }) {
+export default function CreateWizard({ initialStyle, initialName = '' }) {
   const [step, setStep] = useState(1);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [styleI, setStyleI] = useState(Math.max(0, TREE_STYLES.findIndex((s) => s.id === initialStyle)));
   const [topper, setTopper] = useState(TOPPERS[0]);
   const [sceneI, setSceneI] = useState(0);

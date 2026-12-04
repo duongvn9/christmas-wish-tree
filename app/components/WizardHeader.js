@@ -13,10 +13,10 @@ export default function WizardHeader({ title, step, total, onBack, closeHref }) 
         <h1>{title}</h1>
         <Link href={closeHref} className="icon-btn bare" aria-label="Đóng">✕</Link>
       </div>
-      <div className="progress" aria-label={`Bước ${step} trên ${total}`}>
+      {step > 0 && <div className="progress" aria-label={`Bước ${step} trên ${total}`}>
         {Array.from({ length: total }, (_, i) => <i key={i} className={i < step ? 'on' : ''} />)}
         <span>{step} / {total}</span>
-      </div>
+      </div>}
     </>
   );
 }
