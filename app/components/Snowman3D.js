@@ -74,19 +74,30 @@ async function build(THREE, pivot, fixed, env, setCharm) {
   }
   const time = { value: 0 };
   pivot.add(sparkles(THREE, glints, rand, time, 0.032));
-  addCharm(THREE, pivot, model, setCharm);
+  addCharms(THREE, pivot, model, setCharm);
   return (t) => {
     time.value = t / 1000;
   };
 }
 
-// Charm: the owner's chosen ornament hangs on a thread from the snowman's right stick arm (viewer's left at rot 0).
-// It is a sprite, so it always faces the camera while the snowman turns.
+// Charms: up to two ornaments, stored "svg:a,svg:b" (viewer's left arm, right arm at rot 0), each hanging on a
+// thread from a stick arm. Sprites, so they always face the camera while the snowman turns.
 const CHARM_SIZE = 0.17;
-function addCharm(THREE, pivot, model, setCharm) {
-  let arm; // GLTFLoader strips the dot: Cylinder.002 → Cylinder002
-  model.traverse((o) => { if (o.isMesh && /^Cylinder\.?002/.test(o.name)) arm = o; });
-  if (!arm) return;
+const ARMS = [/^Cylinder\.?002/, /^Cylinder\.?003/]; // GLTFLoader strips the dot: Cylinder.002 → Cylinder002
+
+function addCharms(THREE, pivot, model, setCharm) {
+  const setters = ARMS.map((re) => {
+    let arm;
+    model.traverse((o) => { if (o.isMesh && re.test(o.name)) arm = o; });
+    return arm ? charmOn(THREE, pivot, arm) : () => {};
+  });
+  setCharm.current = (v) => {
+    const picks = String(v ?? '').split(',');
+    setters.forEach((set, i) => set(picks[i]));
+  };
+}
+
+function charmOn(THREE, pivot, arm) {
   // Shoulder = arm vertex closest to the vertical axis, hand = farthest; hang the charm 60% of the way out.
   const pos = arm.geometry.attributes.position;
   const v = new THREE.Vector3();
@@ -110,7 +121,7 @@ function addCharm(THREE, pivot, model, setCharm) {
   pivot.add(thread, sprite);
 
   let shown;
-  setCharm.current = (e) => {
+  return (e) => {
     if (e === shown) return;
     shown = e;
     thread.visible = sprite.visible = false;
@@ -138,7 +149,7 @@ function addCharm(THREE, pivot, model, setCharm) {
 }
 
 export default function Snowman3D({ rot, onReady, charm }) {
-  // The scene is built once; charm changes (wizard picker) only swap the sprite's texture.
+  // The scene is built once; charm changes (wizard picker) only swap the sprites' textures.
   const setCharm = useRef(null);
   const charmRef = useRef(charm);
   charmRef.current = charm;

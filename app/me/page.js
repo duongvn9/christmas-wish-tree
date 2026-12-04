@@ -36,7 +36,7 @@ export default async function MyTrees() {
             <li key={t.id}>
               <Link href={`/t/${t.id}`}>
                 <i style={{ background: TREE_STYLES.find((s) => s.id === t.style)?.light }} aria-hidden />
-                {t.style !== 'snowman' ? <Topper e={t.topper} className="my-topper" /> : t.topper.startsWith('svg:') && <Icon e={t.topper} className="my-topper" />}
+                {t.style !== 'snowman' ? <Topper e={t.topper} className="my-topper" /> : t.topper.split(',').filter((c) => c.startsWith('svg:')).map((c, i) => <Icon key={i} e={c} className="my-topper" />)}
                 <span className="nm">{t.name}</span>
                 <span className="count">💌 {t.wishes}</span>
               </Link>

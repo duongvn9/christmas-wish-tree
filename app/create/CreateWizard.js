@@ -34,13 +34,16 @@ export default function CreateWizard({ initialStyle, initialName = '' }) {
   const [name, setName] = useState(initialName);
   const [styleI, setStyleI] = useState(Math.max(0, TREE_STYLES.findIndex((s) => s.id === initialStyle)));
   const [topper, setTopper] = useState(TOPPERS[0]);
-  const [charmI, setCharmI] = useState(0);
+  const [charmI, setCharmI] = useState([0, 2]); // ornament index per arm: viewer's left, right
+  const [arm, setArm] = useState(0);
   const [sceneI, setSceneI] = useState(0);
   const cycle = (set, len) => (d) => set((i) => (i + d + len) % len);
   const style = TREE_STYLES[styleI];
   // The snowman has no topper; step 3 picks a charm for its arm instead (stored in the same column).
   const snowman = style.id === 'snowman';
-  const charm = ORNAMENTS[charmI];
+  const charm = ORNAMENTS[charmI[arm]];
+  const setCharm = (f) => setCharmI((c) => c.map((v, i) => (i === arm ? f(v) : v)));
+  const charms = charmI.map((i) => ORNAMENTS[i].emoji).join(',');
   const scene = SCENES[sceneI];
 
   return (
@@ -48,7 +51,7 @@ export default function CreateWizard({ initialStyle, initialName = '' }) {
       <WizardHeader title="Cây mới" step={step} total={4} onBack={step > 1 ? () => setStep(step - 1) : null} closeHref="/" />
       <input type="hidden" name="name" value={name} />
       <input type="hidden" name="style" value={style.id} />
-      <input type="hidden" name="topper" value={snowman ? charm.emoji : topper} />
+      <input type="hidden" name="topper" value={snowman ? charms : topper} />
       <input type="hidden" name="scene" value={scene.id} />
 
       <div className="wiz-body wide">
@@ -73,25 +76,34 @@ export default function CreateWizard({ initialStyle, initialName = '' }) {
         {step > 1 && (
           <Carousel
             label={step === 2 ? style.name : step === 3 ? (snowman ? charm.name : TOPPER_ART[topper][1]) : scene.name}
-            index={step === 2 ? styleI : step === 3 ? (snowman ? charmI : TOPPERS.indexOf(topper)) : sceneI}
+            index={step === 2 ? styleI : step === 3 ? (snowman ? charmI[arm] : TOPPERS.indexOf(topper)) : sceneI}
             total={step === 2 ? TREE_STYLES.length : step === 3 ? (snowman ? ORNAMENTS.length : TOPPERS.length) : SCENES.length}
-            onMove={step === 2 ? cycle(setStyleI, TREE_STYLES.length) : step === 3 ? (snowman ? cycle(setCharmI, ORNAMENTS.length) : (d) => setTopper(TOPPERS[(TOPPERS.indexOf(topper) + d + TOPPERS.length) % TOPPERS.length])) : cycle(setSceneI, SCENES.length)}
+            onMove={step === 2 ? cycle(setStyleI, TREE_STYLES.length) : step === 3 ? (snowman ? (d) => setCharm((v) => (v + d + ORNAMENTS.length) % ORNAMENTS.length) : (d) => setTopper(TOPPERS[(TOPPERS.indexOf(topper) + d + TOPPERS.length) % TOPPERS.length])) : cycle(setSceneI, SCENES.length)}
           >
             <Scene scene={step === 4 ? scene.id : 'pines'}>
-              <TreeArt style={style.id} topper={snowman ? charm.emoji : topper} three className="preview-tree" />
+              <TreeArt style={style.id} topper={snowman ? charms : topper} three className="preview-tree" />
             </Scene>
           </Carousel>
         )}
         {step === 3 && snowman && (
+          <>
+          <div className="arm-tabs" role="tablist" aria-label="Chọn tay">
+            {['Tay trái', 'Tay phải'].map((label, i) => (
+              <button key={label} type="button" role="tab" aria-selected={arm === i} className={arm === i ? 'on' : ''} onClick={() => setArm(i)}>
+                <Icon e={ORNAMENTS[charmI[i]].emoji} /> {label}
+              </button>
+            ))}
+          </div>
           <fieldset className="orn-grid">
-            <legend>Charm đeo trên tay người tuyết</legend>
+            <legend>Charm cho {arm ? 'tay phải' : 'tay trái'}</legend>
             {ORNAMENTS.map((o, i) => (
               <label key={o.emoji} title={o.name}>
-                <input type="radio" name="charm-pick" checked={i === charmI} onChange={() => setCharmI(i)} aria-label={o.name} />
+                <input type="radio" name="charm-pick" checked={i === charmI[arm]} onChange={() => setCharm(() => i)} aria-label={o.name} />
                 <span><Icon e={o.emoji} /></span>
               </label>
             ))}
           </fieldset>
+          </>
         )}
         {step === 3 && !snowman && (
           <div className="topper-row" role="radiogroup" aria-label="Đỉnh cây">

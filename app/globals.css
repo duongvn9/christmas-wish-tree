@@ -221,6 +221,10 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 .topper-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .topper-row button { flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; padding: 0; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); cursor: pointer; }
 .topper-row button.on { border: 2px solid var(--gold); background: rgba(232, 194, 122, 0.14); }
+.arm-tabs { display: flex; justify-content: center; gap: 8px; }
+.arm-tabs button { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); cursor: pointer; }
+.arm-tabs button.on { color: var(--text); border: 2px solid var(--gold); background: rgba(232, 194, 122, 0.14); }
+.arm-tabs .icon { width: 26px; height: 26px; }
 
 /* ---------- Home ---------- */
 .home { max-width: 760px; margin: 0 auto; padding: 0 16px 60px; }
