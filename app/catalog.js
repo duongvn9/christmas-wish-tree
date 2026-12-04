@@ -47,6 +47,16 @@ export const TOPPER_ART = {
   '🌺': ['poinsettia', 'Hoa trạng nguyên', 48.1],
   '🌙': ['moon', 'Trăng lưỡi liềm'],
   '✨': ['north-star', 'Sao Bắc Đẩu'],
+  '🦌': ['reindeer', 'Tuần lộc'],
+  '🎁': ['gift-box', 'Hộp quà'],
+  '🍬': ['candy-canes', 'Kẹo gậy'],
+  '🔮': ['glass-bauble', 'Quả châu thủy tinh'],
+  '🐦': ['robin', 'Chim cổ đỏ'],
+  '🏮': ['lantern', 'Đèn lồng'],
+  '⛄': ['snowman', 'Người tuyết'],
+  '🌠': ['shooting-star', 'Sao băng'],
+  '🍪': ['gingerbread-man', 'Bánh gừng'],
+  '🦉': ['snowy-owl', 'Cú tuyết'],
 };
 export const TOPPERS = Object.keys(TOPPER_ART);
 
