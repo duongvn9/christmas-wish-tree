@@ -7,7 +7,7 @@
   </defs>
 
   <!-- Slow spin (looping) -->
-  <g transform-origin="32 32">
+  <g>
     <animateTransform attributeName="transform" type="rotate" values="0 32 32; 360 32 32" dur="10s" repeatCount="indefinite" />
 
     <!-- Ring -->

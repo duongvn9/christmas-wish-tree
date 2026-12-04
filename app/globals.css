@@ -197,7 +197,10 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 .orn-preview { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .tree-art.mini { height: 170px; }
 .orn-big { width: 76px; margin-top: 8px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35)); }
-.orn-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0; padding: 12px; border: 0; border-radius: 18px; background: rgba(14, 22, 26, 0.85); max-height: 250px; overflow: auto; scrollbar-width: none; }
+.orn-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0; padding: 12px; border: 0; border-radius: 18px; background: rgba(14, 22, 26, 0.85); flex: 1 1 0; min-height: 230px; align-content: start; overflow: auto; scrollbar-width: none; }
+/* Picker steps fit the screen so the grid takes all the space left above the sticky button. */
+.wizard:has(.orn-grid) { height: 100svh; }
+.wizard:has(.orn-grid) .wiz-body { min-height: 0; }
 .orn-grid::-webkit-scrollbar { display: none; }
 .orn-grid legend { float: left; width: 100%; grid-column: 1 / -1; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .orn-grid label { position: relative; }

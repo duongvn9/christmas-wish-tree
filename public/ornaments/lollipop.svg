@@ -11,7 +11,7 @@
   </defs>
 
   <!-- Slow spin (looping) -->
-  <g transform-origin="32 28">
+  <g>
     <animateTransform attributeName="transform" type="rotate" values="0 32 28; 360 32 28" dur="6s" repeatCount="indefinite" />
 
     <circle cx="32" cy="28" r="16" fill="url(#candyPink)" stroke="#fff" stroke-width="1.6" />
