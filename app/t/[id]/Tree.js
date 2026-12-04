@@ -5,6 +5,7 @@ import Scene from '../../components/Scene';
 import TreeArt from '../../components/TreeArt';
 import Icon from '../../components/Icon';
 import Pencil from '../../components/Pencil';
+import LinkIcon from '../../components/LinkIcon';
 import Arrow from '../../components/Arrow';
 
 const PER_PAGE = 12;
@@ -140,7 +141,7 @@ export default function Tree({ tree, wishes, isOwner, signedIn, initialView, sen
             </button>
             {menu && (
               <div className="menu">
-                <button onClick={shareLink}>🔗 Copy link chia sẻ</button>
+                <button onClick={shareLink} className="menu-edit"><LinkIcon /> Copy link chia sẻ</button>
                 {isOwner && <Link href={`/t/${tree.id}/edit`} className="menu-edit"><Pencil /> Chỉnh sửa cây</Link>}
                 {signedIn &&<Link href="/me">🎄 Cây của tôi</Link>}
                 <Link href="/create">✨ Tạo cây mới</Link>
@@ -191,7 +192,7 @@ export default function Tree({ tree, wishes, isOwner, signedIn, initialView, sen
           </span>
           <div className="actions">
             {isOwner ? (
-              <button className="btn btn-red" onClick={shareLink}>Mời bạn bè 🔗</button>
+              <button className="btn btn-red" onClick={shareLink}>Mời bạn bè <LinkIcon /></button>
             ) : (
               <>
                 <Link href={wishHref} className="btn btn-red">Gửi lời chúc <Arrow /></Link>

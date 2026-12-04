@@ -123,9 +123,10 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 }
 .menu button, .menu a { padding: 11px 12px; border-radius: 10px; background: none; border: 0; color: var(--text); text-align: left; font-size: 14px; cursor: pointer; text-decoration: none; }
 .menu button:hover, .menu a:hover { background: rgba(255, 255, 255, 0.07); }
-.pencil { width: 18px; height: 18px; flex: none; color: var(--gold); }
+.ui-icon { width: 18px; height: 18px; flex: none; }
+.menu .ui-icon, .my-trees .ui-icon { color: var(--gold); }
 .menu .menu-edit { display: flex; align-items: center; gap: 6px; }
-.menu .menu-edit .pencil { width: 16px; height: 16px; }
+.menu .menu-edit .ui-icon { width: 16px; height: 16px; }
 .view-toggle { position: absolute; top: 60px; right: 12px; z-index: 20; display: flex; padding: 3px; border-radius: 26px; background: var(--pill); border: 1px solid var(--line); }
 .view-toggle button { width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer; }
 .view-toggle button[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #f7dca0, #d3a14c); color: var(--gold-ink); }
