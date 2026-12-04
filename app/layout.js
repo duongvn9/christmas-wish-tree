@@ -1,28 +1,18 @@
+import { Plus_Jakarta_Sans, Patrick_Hand } from 'next/font/google';
 import './globals.css';
 
-export const metadata = {
-  title: 'Cây Thông Lời Chúc',
-  description: 'Tạo cây thông Giáng Sinh và nhận lời chúc từ bạn bè',
-};
+const sans = Plus_Jakarta_Sans({ subsets: ['latin', 'vietnamese'], variable: '--font-sans' });
+const hand = Patrick_Hand({ weight: '400', subsets: ['latin', 'vietnamese'], variable: '--font-hand' });
 
-const flakes = Array.from({ length: 30 }, (_, i) => i);
+export const metadata = {
+  title: 'Cây Lời Chúc: Cây thông Giáng Sinh ảo miễn phí',
+  description: 'Tạo cây thông Giáng Sinh, chia sẻ link và nhận lời chúc từ bạn bè dưới dạng món trang trí. Mở thư vào 25/12.',
+};
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="vi">
-      <body>
-        <div className="snow" aria-hidden>
-          {flakes.map((i) => (
-            <span
-              key={i}
-              style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.7) % 10}s`, animationDuration: `${8 + (i % 7)}s` }}
-            >
-              ❄
-            </span>
-          ))}
-        </div>
-        <main>{children}</main>
-      </body>
+    <html lang="vi" className={`${sans.variable} ${hand.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
