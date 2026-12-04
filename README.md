@@ -6,7 +6,7 @@ Tạo cây thông Giáng Sinh ảo, gửi link cho bạn bè để họ treo l�
 
 ## Tính năng
 
-- **Tạo cây:** đăng nhập Google, đặt tên, chọn kiểu cây (thông xanh, hồng phấn, cực quang hoặc người tuyết 3D), đỉnh cây và phông nền.
+- **Tạo cây:** đăng nhập Google, đặt tên, chọn kiểu cây (9 màu cây thông hoặc người tuyết), đỉnh cây và phông nền.
 - **Người tuyết:** chọn charm đeo trên hai tay.
 - **Chỉnh sửa cây:** chủ cây đổi kiểu, đỉnh cây, phông nền và tên mà vẫn giữ nguyên link.
 - **Gửi lời chúc:** bạn bè không cần đăng nhập, viết thư, chọn một món trang trí để treo lên cây, có thể ẩn tên.

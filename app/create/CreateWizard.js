@@ -126,7 +126,7 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
           <div ref={thumbRow} className="thumb-row trees" role="radiogroup" aria-label="Kiểu cây">
             {TREE_STYLES.map((s, i) => (
               <button key={s.id} type="button" role="radio" aria-checked={i === styleI} className={i === styleI ? 'on' : ''} onClick={() => setStyleI(i)}>
-                <img src={s.id === 'snowman' ? '/icons/26c4.png' : `/trees/tree-${s.id}.webp`} alt="" draggable={false} />
+                <img src={`/trees/tree-${s.id}.webp`} alt="" draggable={false} />
                 <span>{s.name}</span>
               </button>
             ))}

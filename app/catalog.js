@@ -36,7 +36,7 @@ export const TREE_STYLES = [
   { id: 'ruby', name: 'Đỏ rượu vang', light: '#e8475f', dark: '#4a0c1a' },
   { id: 'lavender', name: 'Tím oải hương', light: '#e6d6f7', dark: '#5f4f8c' },
   { id: 'midnight', name: 'Xanh nửa đêm', light: '#6a80b8', dark: '#0a1430', frost: 0.18 },
-  { id: 'snowman', name: 'Người tuyết 3D', light: '#eef4fb', dark: '#9fb3c8' }, // no topper, see TreeArt
+  { id: 'snowman', name: 'Người tuyết', light: '#eef4fb', dark: '#9fb3c8' }, // no topper, see TreeArt
 ];
 
 // Toppers are stored as these emoji (old trees too); each maps to a painted image public/toppers/topper-<file>.webp.
