@@ -1,0 +1,7 @@
+// 'svg:<file>' → kit SVG in public/ornaments; anything else is an emoji → Fluent PNG in public/icons named by codepoints.
+const code = (e) => [...e].map((c) => c.codePointAt(0).toString(16)).filter((c) => c !== 'fe0f').join('-');
+const src = (e) => (e.startsWith('svg:') ? `/ornaments/${e.slice(4)}.svg` : `/icons/${code(e)}.png`);
+
+export default function Icon({ e, className = '', alt = '' }) {
+  return <img src={src(e)} alt={alt} className={`icon ${className}`} draggable={false} />;
+}
