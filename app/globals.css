@@ -68,13 +68,25 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 .scene-pines .scene-bg { background-image: url(/scenes/pines-landscape.webp), linear-gradient(#0c1a32, #1a2f50 55%, #2c476b); }
 .scene-aurora .scene-bg { background-image: url(/scenes/aurora-landscape.webp), linear-gradient(#050f1a, #0c2236 55%, #1c3d55); }
 .scene-room .scene-bg { background-image: url(/scenes/room-landscape.webp), linear-gradient(#3e0d0d, #7a1e1e 45%, #5a1414 70%); }
+.scene-village .scene-bg { background-image: url(/scenes/village-landscape.webp), linear-gradient(#143165, #50597f 55%, #8186bd); }
+.scene-sunset .scene-bg { background-image: url(/scenes/sunset-landscape.webp), linear-gradient(#b47cb0, #cd8d97 55%, #c696bd); }
+.scene-market .scene-bg { background-image: url(/scenes/market-landscape.webp), linear-gradient(#09295c, #5a5c72 55%, #695865); }
+.scene-workshop .scene-bg { background-image: url(/scenes/workshop-landscape.webp), linear-gradient(#57251b, #943117 55%, #a14214); }
+.scene-starry .scene-bg { background-image: url(/scenes/starry-landscape.webp), linear-gradient(#1f2969, #3b4c99 55%, #6c7cd1); }
+.scene-lake .scene-bg { background-image: url(/scenes/lake-landscape.webp), linear-gradient(#123652, #204a65 55%, #2b6480); }
 @media (max-aspect-ratio: 4 / 5) {
   .scene-pines .scene-bg { background-image: url(/scenes/pines-portrait.webp), linear-gradient(#0c1a32, #1a2f50 55%, #2c476b); }
   .scene-aurora .scene-bg { background-image: url(/scenes/aurora-portrait.webp), linear-gradient(#050f1a, #0c2236 55%, #1c3d55); }
   .scene-room .scene-bg { background-image: url(/scenes/room-portrait.webp), linear-gradient(#3e0d0d, #7a1e1e 45%, #5a1414 70%); }
+  .scene-village .scene-bg { background-image: url(/scenes/village-portrait.webp), linear-gradient(#143165, #50597f 55%, #8186bd); }
+  .scene-sunset .scene-bg { background-image: url(/scenes/sunset-portrait.webp), linear-gradient(#b47cb0, #cd8d97 55%, #c696bd); }
+  .scene-market .scene-bg { background-image: url(/scenes/market-portrait.webp), linear-gradient(#09295c, #5a5c72 55%, #695865); }
+  .scene-workshop .scene-bg { background-image: url(/scenes/workshop-portrait.webp), linear-gradient(#57251b, #943117 55%, #a14214); }
+  .scene-starry .scene-bg { background-image: url(/scenes/starry-portrait.webp), linear-gradient(#1f2969, #3b4c99 55%, #6c7cd1); }
+  .scene-lake .scene-bg { background-image: url(/scenes/lake-portrait.webp), linear-gradient(#123652, #204a65 55%, #2b6480); }
 }
 .snow { position: absolute; inset: 0; pointer-events: none; }
-.scene-room .snow { display: none; }
+:is(.scene-room, .scene-workshop) .snow { display: none; } /* indoors */
 .snow span { position: absolute; top: -12px; color: #fff; opacity: 0.6; animation: fall linear infinite; }
 @keyframes fall { to { transform: translate(3vw, 105svh); } }
 @media (prefers-reduced-motion: reduce) {

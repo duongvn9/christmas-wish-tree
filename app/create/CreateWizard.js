@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { createTree } from '../actions';
 import { ORNAMENTS, SCENES, TOPPER_ART, TOPPERS, TREE_STYLES } from '../catalog';
@@ -52,6 +52,9 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
   const setCharm = (f) => setCharmI((c) => c.map((v, i) => (i === arm ? f(v) : v)));
   const charms = charmI.map((i) => ORNAMENTS[i].emoji).join(',');
   const scene = SCENES[sceneI];
+  const sceneRow = useRef(null);
+  // Keep the picked thumbnail in view when the carousel arrows move past the visible ones.
+  useEffect(() => { sceneRow.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [sceneI, step]);
 
   return (
     <form className="wizard" action={action ?? createTree}>
@@ -120,7 +123,7 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
           </div>
         )}
         {step === 4 && (
-          <div className="scene-row" role="radiogroup" aria-label="Phông nền">
+          <div ref={sceneRow} className="scene-row" role="radiogroup" aria-label="Phông nền">
             {SCENES.map((s, i) => (
               <button key={s.id} type="button" role="radio" aria-checked={i === sceneI} className={i === sceneI ? 'on' : ''} onClick={() => setSceneI(i)}>
                 <img src={`/scenes/${s.id}-portrait.webp`} alt="" draggable={false} />

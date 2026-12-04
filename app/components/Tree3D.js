@@ -264,7 +264,9 @@ const buildFor = (s) =>
       nrm.set(new THREE.Vector3(Math.sin(a), 0.7, Math.cos(a)).normalize().toArray(), i * 3);
       const under = Math.min(1, Math.max(0, (f - 0.35) / 0.65)) ** 1.5; // upper part of a tier sits in the shadow of the tier above
       col.copy(dark).lerp(light, Math.min(1, u ** 3 * (0.35 + rand() * 0.65) * (1 - under))).multiplyScalar((0.3 + 0.7 * u ** 2) * (1 - 0.75 * under));
-      if (rand() < 0.03) col.lerp(snow, 0.7); // glitter flecks
+      // Optional per style: frost = share of outer, lit grains turned to snow; flecks = share of glitter grains.
+      if (s.frost && u > 0.8 && under < 0.4 && rand() < s.frost) col.copy(snow).multiplyScalar(0.8 + 0.2 * rand());
+      if (rand() < (s.flecks ?? 0.03)) col.lerp(snow, 0.7); // glitter flecks
       col.toArray(cols, i * 3);
     }
     const geo = new THREE.BufferGeometry();
