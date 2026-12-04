@@ -13,7 +13,7 @@ export const metadata = { title: 'Cây của tôi · Cây Lời Chúc' };
 
 export default async function MyTrees() {
   const me = await getSession();
-  if (!me) redirect('/create');
+  if (!me) redirect('/create?next=/me');
   const trees = await sql`SELECT t.id, t.name, t.style, t.topper, count(w.id)::int AS wishes
                           FROM trees t LEFT JOIN wishes w ON w.tree_id = t.id
                           WHERE t.owner_uid = ${me.uid} GROUP BY t.id ORDER BY t.created_at DESC`;

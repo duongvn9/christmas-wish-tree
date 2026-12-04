@@ -14,7 +14,7 @@ export default async function Home() {
     <div className="home">
       <header className="home-head">
         <Link href="/" className="brand"><Icon e="🎄" className="brand-icon" /> <span>Cây Lời Chúc</span></Link>
-        <Link href={me ? '/me' : '/create'} className="head-link">
+        <Link href={me ? '/me' : '/create?next=/me'} className="head-link">
           {me?.picture && <img src={me.picture} alt="" className="me-avatar sm" referrerPolicy="no-referrer" />}
           {me ? 'Cây của tôi' : 'Đăng nhập'}
         </Link>
