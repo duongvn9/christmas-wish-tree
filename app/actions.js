@@ -2,8 +2,10 @@
 import { randomBytes } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import sql from '../lib/db';
-import { clearSession, getSession, setSession, verifyFirebaseToken } from '../lib/session';
+import { notifyOwner } from '../lib/mail';
+import { clearSession, getSession, setSession, unsubscribeUid, verifyFirebaseToken } from '../lib/session';
 import { ORNAMENTS, SCENES, TOPPERS, TREE_STYLES } from './catalog';
 
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -77,5 +79,23 @@ export async function addWish(treeId, _prev, formData) {
   await sql`INSERT INTO wishes (tree_id, author, message, ornament, is_public)
             VALUES (${treeId}, ${shownAuthor}, ${message}, ${ornament}, ${isPublic})`;
   revalidatePath(`/t/${treeId}`);
+  // Mail the owner after the response, so the writer is not kept waiting and a mail error can't lose the wish.
+  after(() => notifyOwner(treeId).catch((e) => console.error('notifyOwner failed', e)));
   redirect(`/t/${treeId}?sent=1`);
+}
+
+// "Cây của tôi" switch. Turning it back on starts fresh, so the next mail doesn't count wishes from while it was off.
+export async function setNotify(on) {
+  const me = await getSession();
+  if (!me) redirect('/create?next=/me');
+  await sql`UPDATE users SET notify_wishes = ${on === true} WHERE uid = ${me.uid}`;
+  if (on === true) await sql`UPDATE wishes SET notified = true WHERE NOT notified AND tree_id IN (SELECT id FROM trees WHERE owner_uid = ${me.uid})`;
+  revalidatePath('/me');
+}
+
+// "Tắt thông báo" link in the email: a button on /unsubscribe, so mail scanners that open links don't turn it off.
+export async function unsubscribe(formData) {
+  const uid = await unsubscribeUid(formData.get('t'));
+  if (uid) await sql`UPDATE users SET notify_wishes = false WHERE uid = ${uid}`;
+  redirect(uid ? '/unsubscribe?done=1' : '/unsubscribe');
 }

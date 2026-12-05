@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import sql from '../../lib/db';
 import { getSession } from '../../lib/session';
-import { signOut } from '../actions';
+import { setNotify, signOut } from '../actions';
 import { TREE_STYLES } from '../catalog';
 import Topper from '../components/Topper';
 import Icon from '../components/Icon';
@@ -17,6 +17,7 @@ export default async function MyTrees() {
   const trees = await sql`SELECT t.id, t.name, t.style, t.topper, count(w.id)::int AS wishes
                           FROM trees t LEFT JOIN wishes w ON w.tree_id = t.id
                           WHERE t.owner_uid = ${me.uid} GROUP BY t.id ORDER BY t.created_at DESC`;
+  const [user] = await sql`SELECT email, notify_wishes FROM users WHERE uid = ${me.uid}`;
   return (
     <div className="me-page">
       <header className="wiz-head">
@@ -29,6 +30,12 @@ export default async function MyTrees() {
         <strong>{me.name ?? 'Bạn'}</strong>
         <form action={signOut}><button className="link-btn">Đăng xuất</button></form>
       </div>
+      {user?.email && (
+        <form action={setNotify.bind(null, !user.notify_wishes)} className="notify-row">
+          <span id="notify-lbl">Email báo khi có lời chúc mới<small>{user.email}</small></span>
+          <button className="switch" role="switch" aria-checked={user.notify_wishes} aria-labelledby="notify-lbl" />
+        </form>
+      )}
       {trees.length === 0 ? (
         <p className="muted center-text">Bạn chưa có cây nào.</p>
       ) : (

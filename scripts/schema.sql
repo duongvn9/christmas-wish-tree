@@ -29,3 +29,8 @@ CREATE TABLE IF NOT EXISTS wishes (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS wishes_tree_id_idx ON wishes(tree_id);
+-- Email the owner about new wishes (they can turn it off). Old wishes count as already notified; new ones start pending.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_wishes BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE trees ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ;
+ALTER TABLE wishes ADD COLUMN IF NOT EXISTS notified BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE wishes ALTER COLUMN notified SET DEFAULT false;
