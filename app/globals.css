@@ -246,7 +246,7 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
 .topper-row button.on { border: 2px solid var(--gold); background: rgba(232, 194, 122, 0.14); }
 .thumb-row { display: flex; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .thumb-row button { flex: none; width: 80px; display: grid; gap: 4px; padding: 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
-.thumb-row img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--line); }
+.thumb-row img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--line); }
 .thumb-row button.on { color: var(--cream); }
 .thumb-row button.on img { border-color: var(--gold); }
 .thumb-row.trees img { object-fit: contain; padding: 6px; background: rgba(255, 255, 255, 0.06); }

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import Image from 'next/image';
 import { createTree } from '../actions';
 import { ORNAMENTS, SCENES, TOPPER_ART, TOPPERS, TREE_STYLES } from '../catalog';
 import Icon from '../components/Icon';
@@ -126,7 +127,7 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
           <div ref={thumbRow} className="thumb-row trees" role="radiogroup" aria-label="Kiểu cây">
             {TREE_STYLES.map((s, i) => (
               <button key={s.id} type="button" role="radio" aria-checked={i === styleI} className={i === styleI ? 'on' : ''} onClick={() => setStyleI(i)}>
-                <img src={`/trees/tree-${s.id}.webp`} alt="" draggable={false} />
+                <Image src={`/trees/tree-${s.id}.webp`} width={80} height={107} alt="" draggable={false} />
                 <span>{s.name}</span>
               </button>
             ))}
@@ -136,7 +137,7 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
           <div ref={thumbRow} className="thumb-row" role="radiogroup" aria-label="Phông nền">
             {SCENES.map((s, i) => (
               <button key={s.id} type="button" role="radio" aria-checked={i === sceneI} className={i === sceneI ? 'on' : ''} onClick={() => setSceneI(i)}>
-                <img src={`/scenes/${s.id}-portrait.webp`} alt="" draggable={false} />
+                <Image src={`/scenes/${s.id}-portrait.webp`} width={80} height={173} alt="" draggable={false} />
                 <span>{s.name}</span>
               </button>
             ))}
