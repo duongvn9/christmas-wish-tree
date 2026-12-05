@@ -27,16 +27,16 @@ const LEGACY = {
 export const ornamentOf = (e) => (e.startsWith('svg:') ? e : `svg:${LEGACY[e] ?? 'ornament-ball'}`);
 
 export const TREE_STYLES = [
-  { id: 'forest', name: 'Rừng xanh', light: '#4fa760', dark: '#145030' },
-  { id: 'blush', name: 'Hồng phấn', light: '#f6bfd0', dark: '#b8607f' },
-  { id: 'aurora', name: 'Cực quang', light: '#6fd3c6', dark: '#17506a' },
-  { id: 'frost', name: 'Tuyết trắng', light: '#a8c0b6', dark: '#46605a', frost: 0.7 },
-  { id: 'gold', name: 'Vàng hoàng kim', light: '#f6d27a', dark: '#6b4a12', flecks: 0.08 },
-  { id: 'silver', name: 'Bạc xanh', light: '#9cc6cf', dark: '#29505b', flecks: 0.06 },
-  { id: 'ruby', name: 'Đỏ rượu vang', light: '#e8475f', dark: '#4a0c1a' },
-  { id: 'lavender', name: 'Tím oải hương', light: '#e6d6f7', dark: '#5f4f8c' },
-  { id: 'midnight', name: 'Xanh nửa đêm', light: '#6a80b8', dark: '#0a1430', frost: 0.18 },
-  { id: 'snowman', name: 'Người tuyết', light: '#eef4fb', dark: '#9fb3c8' }, // no topper, see TreeArt
+  { id: 'forest', name: 'Evergreen', light: '#4fa760', dark: '#145030' },
+  { id: 'blush', name: 'Blush Pink', light: '#f6bfd0', dark: '#b8607f' },
+  { id: 'aurora', name: 'Aurora', light: '#6fd3c6', dark: '#17506a' },
+  { id: 'frost', name: 'Frost', light: '#a8c0b6', dark: '#46605a', frost: 0.7 },
+  { id: 'gold', name: 'Gold', light: '#f6d27a', dark: '#6b4a12', flecks: 0.08 },
+  { id: 'silver', name: 'Silver Spruce', light: '#9cc6cf', dark: '#29505b', flecks: 0.06 },
+  { id: 'ruby', name: 'Ruby', light: '#e8475f', dark: '#4a0c1a' },
+  { id: 'lavender', name: 'Lavender', light: '#e6d6f7', dark: '#5f4f8c' },
+  { id: 'midnight', name: 'Midnight', light: '#6a80b8', dark: '#0a1430', frost: 0.18 },
+  { id: 'snowman', name: 'Snowman', light: '#eef4fb', dark: '#9fb3c8' }, // no topper, see TreeArt
 ];
 
 // Toppers are stored as these emoji (old trees too); each maps to a painted image public/toppers/topper-<file>.webp.
@@ -67,15 +67,15 @@ export const TOPPER_ART = {
 export const TOPPERS = Object.keys(TOPPER_ART);
 
 export const SCENES = [
-  { id: 'pines', name: 'Đêm rừng thông' },
-  { id: 'room', name: 'Phòng ấm áp' },
-  { id: 'aurora', name: 'Bắc cực quang' },
-  { id: 'village', name: 'Làng tuyết' },
-  { id: 'sunset', name: 'Hoàng hôn hồng' },
-  { id: 'market', name: 'Chợ Giáng Sinh' },
-  { id: 'workshop', name: 'Xưởng ông già Noel' },
-  { id: 'starry', name: 'Dải ngân hà' },
-  { id: 'lake', name: 'Hồ băng' },
+  { id: 'pines', name: 'Pine Night' },
+  { id: 'room', name: 'Cozy Room' },
+  { id: 'aurora', name: 'Northern Lights' },
+  { id: 'village', name: 'Snowy Village' },
+  { id: 'sunset', name: 'Pink Sunset' },
+  { id: 'market', name: 'Christmas Market' },
+  { id: 'workshop', name: "Santa's Workshop" },
+  { id: 'starry', name: 'Milky Way' },
+  { id: 'lake', name: 'Frozen Lake' },
 ];
 
 export const PROMPTS = [
