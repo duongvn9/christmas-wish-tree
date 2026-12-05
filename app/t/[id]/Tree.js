@@ -84,6 +84,7 @@ export default function Tree({ tree, wishes, isOwner, signedIn, initialView, sen
   }, [view]);
 
   const onPointerDown = (e) => {
+    drag.current.moved = false; // a 3D drag must not swallow later 2D clicks
     if (view !== '3d') return;
     drag.current = { active: true, moved: false, x: e.clientX, total: 0 };
     const move = (ev) => {
