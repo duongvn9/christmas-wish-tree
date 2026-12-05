@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef } from 'react';
 import Three3D from './Three3D';
-import { rng, sparkles } from './Tree3D';
+import { contactShadow, rng, sparkles } from './Tree3D';
 
 // "Snowman - Low Poly" by Bharad (CC BY 4.0), see public/models/snowman/CREDITS.txt.
 // Normalized to height 1 with feet at y=0: head top ≈14% from the box top, feet ≈94%. Tree.js's SNOWMAN profile relies on this.
@@ -47,14 +47,14 @@ async function build(THREE, pivot, fixed, env, setCharm) {
   });
   pivot.add(model);
 
-  // Snow drift the snowman stands in.
-  const drift = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), snow);
-  drift.scale.set(0.3, 0.07, 0.26);
-  drift.position.y = -0.012;
-  pivot.add(drift);
+  const rand = rng(7);
+  const time = { value: 0 };
+  // The mound faces the sky, so it catches far more light than the round body: a darker copy of the snow keeps them the same white.
+  const moundSnow = snow.clone();
+  moundSnow.color.multiplyScalar(0.72);
+  fixed.add(snowMound(THREE, moundSnow, rand, time)); // in `fixed`: the mound stays put while the snowman turns
 
   // Frost glints scattered over the snow, just off the surface so they are not hidden by it.
-  const rand = rng(7);
   const p = new THREE.Vector3();
   const n = new THREE.Vector3();
   const glints = body.flatMap((mesh) => {
@@ -65,20 +65,74 @@ async function build(THREE, pivot, fixed, env, setCharm) {
       return { pos: p.toArray(), color: rand() < 0.7 ? 0xffffff : 0xbfe0ff };
     });
   });
-  for (let i = 0; i < 120; i++) {
-    const a = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand());
-    const x = Math.sin(a) * r;
-    const z = Math.cos(a) * r;
-    glints.push({ pos: [x * 0.3, -0.012 + 0.07 * Math.sqrt(Math.max(0, 1 - r * r)) + 0.004, z * 0.26], color: 0xffffff });
-  }
-  const time = { value: 0 };
   pivot.add(sparkles(THREE, glints, rand, time, 0.032));
   const swing = addCharms(THREE, pivot, model, setCharm);
   return (t) => {
     time.value = t / 1000;
     swing(t, pivot.rotation.y);
   };
+}
+
+// Snow mound: a low drift with a wavy rim, gentle ripples and a few loose clumps, its edge sunk into the ground,
+// plus its own glints and a soft contact shadow. u = 0 at the centre .. 1 at the rim, a = angle around.
+const MOUND_R = 0.3;
+const MOUND_H = 0.095;
+const MOUND_Y = -0.012;
+const rimAt = (a) => MOUND_R * (1 + 0.07 * Math.sin(3 * a + 1) + 0.04 * Math.sin(5 * a + 2.3) + 0.02 * Math.sin(11 * a + 0.4));
+const moundY = (u, a) =>
+  MOUND_Y + MOUND_H * Math.max(0, 1 - u * u) ** 1.4 * (1 + 0.18 * u * Math.sin(4 * a + 0.7)) + 0.003 * u * Math.sin(9 * a + 14 * u) - 0.006 * u ** 6;
+
+function snowMound(THREE, material, rand, time) {
+  const group = new THREE.Group();
+  const RINGS = 28;
+  const SEGS = 128;
+  const at = (u, a) => [Math.sin(a) * u * rimAt(a), moundY(u, a), Math.cos(a) * u * rimAt(a)];
+  const pos = [...at(0, 0)];
+  for (let i = 1; i <= RINGS; i++) for (let j = 0; j < SEGS; j++) pos.push(...at(i / RINGS, (j / SEGS) * Math.PI * 2));
+  const idx = [];
+  for (let j = 0; j < SEGS; j++) idx.push(0, 1 + j, 1 + ((j + 1) % SEGS));
+  for (let i = 1; i < RINGS; i++) {
+    for (let j = 0; j < SEGS; j++) {
+      const a = 1 + (i - 1) * SEGS + j;
+      const b = 1 + (i - 1) * SEGS + ((j + 1) % SEGS);
+      idx.push(a, a + SEGS, b, b, a + SEGS, b + SEGS); // counter-clockwise from above: normals face up
+    }
+  }
+  // Contact shading: darker where the mound meets the body (u ≈ 0.7), easing to full white at the rim,
+  // so the mound blends into the body's shaded underside instead of a bright seam.
+  const shade = (u) => 0.62 + 0.38 * Math.min(1, Math.max(0, (u - 0.68) / 0.3)) ** 0.8;
+  const cols = [shade(0), shade(0), shade(0)];
+  for (let i = 1; i <= RINGS; i++) for (let j = 0; j < SEGS; j++) cols.push(shade(i / RINGS), shade(i / RINGS), shade(i / RINGS));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const shaded = material.clone();
+  shaded.vertexColors = true;
+  group.add(new THREE.Mesh(geo, shaded));
+
+  // Loose clumps half-buried near the rim.
+  const lumpGeo = new THREE.SphereGeometry(1, 14, 10);
+  for (let k = 0; k < 9; k++) {
+    const a = rand() * Math.PI * 2;
+    const u = 0.55 + rand() * 0.4;
+    const s = 0.014 + rand() * 0.018;
+    const lump = new THREE.Mesh(lumpGeo, material);
+    lump.scale.set(s * (1 + rand() * 0.6), s * 0.8, s);
+    lump.rotation.y = rand() * Math.PI;
+    lump.position.set(...at(u, a)).y -= s * 0.25;
+    group.add(lump);
+  }
+
+  const glints = Array.from({ length: 170 }, () => {
+    const p = at(Math.sqrt(rand()), rand() * Math.PI * 2);
+    p[1] += 0.004;
+    return { pos: p, color: rand() < 0.8 ? 0xffffff : 0xbfe0ff };
+  });
+  group.add(sparkles(THREE, glints, rand, time, 0.032));
+  group.add(contactShadow(THREE, MOUND_R * 2.9, MOUND_Y - 0.012));
+  return group;
 }
 
 // Charms: up to two ornaments, stored "svg:a,svg:b" (viewer's left arm, right arm at rot 0), each hanging on a

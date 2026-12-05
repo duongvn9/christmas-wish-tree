@@ -53,6 +53,23 @@ function glowTexture(THREE) {
 }
 
 // One draw call for all sparkles; each point twinkles on its own phase (PointsMaterial + a small shader patch).
+// Soft round shadow lying on the floor at height y, size wide.
+export function contactShadow(THREE, size, y) {
+  const sc = document.createElement('canvas');
+  sc.width = sc.height = 128;
+  const sg = sc.getContext('2d');
+  const grad = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grad.addColorStop(0.45, 'rgba(0,0,0,0.35)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  sg.fillStyle = grad;
+  sg.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = y;
+  return shadow;
+}
+
 export function sparkles(THREE, list, rand, time, size = 0.05) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(list.flatMap((p) => p.pos), 3));
@@ -289,20 +306,7 @@ const buildFor = (s) =>
     trunk.position.y = 0.047;
     pivot.add(trunk);
 
-    // Soft contact shadow on the floor so the tree and track sit on the backdrop's ground instead of floating.
-    const sc = document.createElement('canvas');
-    sc.width = sc.height = 128;
-    const sg = sc.getContext('2d');
-    const grad = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(0,0,0,0.55)');
-    grad.addColorStop(0.45, 'rgba(0,0,0,0.35)');
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    sg.fillStyle = grad;
-    sg.fillRect(0, 0, 128, 128);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = FLOOR - 0.002;
-    fixed.add(shadow);
+    fixed.add(contactShadow(THREE, 1.3, FLOOR - 0.002)); // so the tree and track sit on the backdrop's ground
 
     const trainTick = buildTrain(THREE, fixed, env, RoundedBoxGeometry); // on the floor: dragging turns the tree, not the train
 
