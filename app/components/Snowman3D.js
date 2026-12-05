@@ -74,9 +74,10 @@ async function build(THREE, pivot, fixed, env, setCharm) {
   }
   const time = { value: 0 };
   pivot.add(sparkles(THREE, glints, rand, time, 0.032));
-  addCharms(THREE, pivot, model, setCharm);
+  const swing = addCharms(THREE, pivot, model, setCharm);
   return (t) => {
     time.value = t / 1000;
+    swing(t, pivot.rotation.y);
   };
 }
 
@@ -85,15 +86,38 @@ async function build(THREE, pivot, fixed, env, setCharm) {
 const CHARM_SIZE = 0.17;
 const ARMS = [/^Cylinder\.?002/, /^Cylinder\.?003/]; // GLTFLoader strips the dot: Cylinder.002 → Cylinder002
 
+// Swing: each charm is a damped pendulum. Turning the snowman accelerates its hook sideways (and outward while it
+// spins); the charm lags behind, swings and settles. Angular speed is smoothed because drag updates arrive in bursts.
+// Drives are scaled down from real physics and capped (not the angle, which would make charms stick), so a gentle
+// drag swings ~10°, a normal one ~25° and even a hard flick stays under ~40°, settling in about 2 s.
+const SWING_K = 45; // g/L: sets the swing period (~0.9 s)
+const SWING_DAMP = 3.5; // per second
+const SWING_DRIVE = 0.5; // share of the sideways push from speeding up / slowing down
+const FLING = 0.3; // share of the outward push while spinning
+const DRIVE_CAP = 0.5 * SWING_K;
+const cap = (x) => Math.max(-DRIVE_CAP, Math.min(DRIVE_CAP, x));
+
 function addCharms(THREE, pivot, model, setCharm) {
-  const setters = ARMS.map((re) => {
+  const charms = ARMS.map((re) => {
     let arm;
     model.traverse((o) => { if (o.isMesh && re.test(o.name)) arm = o; });
-    return arm ? charmOn(THREE, pivot, arm) : () => {};
-  });
+    return arm ? charmOn(THREE, pivot, arm) : null;
+  }).filter(Boolean);
   setCharm.current = (v) => {
     const picks = String(v ?? '').split(',');
-    setters.forEach((set, i) => set(picks[i]));
+    charms.forEach((c, i) => c.set(picks[i]));
+  };
+  let last, angle, w = 0;
+  return (t, a) => {
+    const dt = last === undefined ? 0 : Math.min(1 / 30, (t - last) / 1000); // long gaps (hidden tab) must not kick
+    last = t;
+    if (!dt) return void (angle = a);
+    const wRaw = (a - angle) / dt;
+    angle = a;
+    const wPrev = w;
+    w += (wRaw - w) * Math.min(1, dt * 12);
+    const alpha = (w - wPrev) / dt;
+    charms.forEach((c) => c.step(dt, w, alpha, pivot.rotation.y));
   };
 }
 
@@ -109,19 +133,50 @@ function charmOn(THREE, pivot, arm) {
     if (!far || r > far.r) far = { r, p: v.clone() };
   }
   const hook = near.p.lerp(far.p, 0.6);
-  const center = hook.clone().add(new THREE.Vector3(0, -0.035 - CHARM_SIZE / 2, 0));
+  const L = 0.035 + CHARM_SIZE / 2; // hook to charm centre
+  const center = hook.clone().add(new THREE.Vector3(0, -L, 0));
   const thread = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([hook, center.clone().add(new THREE.Vector3(0, CHARM_SIZE * 0.4, 0))]),
     new THREE.LineBasicMaterial({ color: 0xe8c66a }),
   );
+  // Swing frame in pivot space: R points out from the axis, T is the way the hook moves when rot grows.
+  const r = Math.hypot(hook.x, hook.z);
+  const R = new THREE.Vector3(hook.x / r, 0, hook.z / r);
+  const T = new THREE.Vector3(hook.z / r, 0, -hook.x / r);
+  const sw = { t: 0, tv: 0, o: 0, ov: 0 }; // sideways / outward swing angles and their speeds
+  const dir = new THREE.Vector3();
+  const threadEnd = thread.geometry.attributes.position;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
   sprite.scale.setScalar(CHARM_SIZE);
   sprite.position.copy(center);
   thread.visible = sprite.visible = false;
   pivot.add(thread, sprite);
 
+  const step = (dt, w, alpha, rot) => {
+    if (!sprite.visible) return;
+    // The hook's acceleration is alpha·r along T and w²·r towards the axis; the charm feels the opposite.
+    const side = cap((SWING_DRIVE * alpha * r) / L);
+    const out = cap((FLING * w * w * r) / L);
+    for (let k = 0; k < 2; k++) {
+      const h = dt / 2;
+      sw.tv += (-SWING_K * Math.sin(sw.t) - side * Math.cos(sw.t) - SWING_DAMP * sw.tv) * h;
+      sw.ov += (-SWING_K * Math.sin(sw.o) + out * Math.cos(sw.o) - SWING_DAMP * sw.ov) * h;
+      sw.t += sw.tv * h;
+      sw.o += sw.ov * h;
+    }
+    const st = Math.sin(sw.t);
+    const so = Math.sin(sw.o);
+    dir.copy(T).multiplyScalar(st).addScaledVector(R, so).setY(-Math.sqrt(Math.max(0, 1 - st * st - so * so)));
+    sprite.position.copy(hook).addScaledVector(dir, L);
+    threadEnd.setXYZ(1, ...sprite.position.clone().addScaledVector(dir, -CHARM_SIZE * 0.4).toArray());
+    threadEnd.needsUpdate = true;
+    // Tilt the camera-facing sprite so its top points back up the thread (screen x = world x after the pivot turn).
+    const sx = dir.x * Math.cos(rot) + dir.z * Math.sin(rot);
+    sprite.material.rotation = Math.atan2(sx, -dir.y);
+  };
+
   let shown;
-  return (e) => {
+  const set = (e) => {
     if (e === shown) return;
     shown = e;
     thread.visible = sprite.visible = false;
@@ -146,6 +201,7 @@ function charmOn(THREE, pivot, arm) {
     };
     img.src = `/ornaments/${e.slice(4)}.svg`;
   };
+  return { set, step };
 }
 
 export default function Snowman3D({ rot, onReady, charm }) {
