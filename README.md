@@ -14,7 +14,7 @@ Tạo cây thông Giáng Sinh ảo, gửi link cho bạn bè để họ treo l�
 - **Xem cây 3D/2D:** 3D kéo để xoay; 2D xem 12 món mỗi trang. Bấm món trang trí để đọc thư.
 - **Cây của tôi:** xem lại mọi cây đã tạo, trên máy nào cũng được.
 - **Email báo lời chúc mới:** chủ cây nhận email khi có lời chúc (tối đa 1 email/giờ mỗi cây), tắt được trong Cây của tôi hoặc từ link trong email.
-- **Nhạc nền Giáng Sinh** có nút bật/tắt.
+- **Nhạc nền Giáng Sinh** có nút bật/tắt, tự tạm dừng khi chuyển tab, chuyển app hoặc khoá máy.
 
 ## Nguồn tài nguyên
 

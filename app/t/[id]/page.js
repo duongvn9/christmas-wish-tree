@@ -4,6 +4,7 @@ import sql from '../../../lib/db';
 import { getSession } from '../../../lib/session';
 import { canRead } from '../../../lib/privacy.mjs';
 import { ornamentOf } from '../../catalog';
+import PageFade from '../../components/PageFade';
 import Tree from './Tree';
 
 // Metadata and the page share one query per request.
@@ -33,13 +34,15 @@ export default async function TreePage({ params, searchParams }) {
     message: canRead(w, isOwner, tree.created_at) ? w.message : null,
   }));
   return (
-    <Tree
-      tree={{ id: tree.id, name: tree.name, style: tree.style, topper: tree.topper, scene: tree.scene }}
-      wishes={wishes}
-      isOwner={isOwner}
-      signedIn={!!me}
-      initialView={view === '2d' ? '2d' : '3d'}
-      sent={sent === '1'}
-    />
+    <PageFade>
+      <Tree
+        tree={{ id: tree.id, name: tree.name, style: tree.style, topper: tree.topper, scene: tree.scene }}
+        wishes={wishes}
+        isOwner={isOwner}
+        signedIn={!!me}
+        initialView={view === '2d' ? '2d' : '3d'}
+        sent={sent === '1'}
+      />
+    </PageFade>
   );
 }

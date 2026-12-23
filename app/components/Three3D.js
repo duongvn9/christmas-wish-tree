@@ -5,9 +5,23 @@ import { useEffect, useRef } from 'react';
 // so world y maps to box top% = (1.175 - y) / 1.25 * 100. Tree.js's ornament profiles rely on this.
 // The canvas overflows the box by SPILL below and on each side (see .three3d in globals.css) so the train's track fits.
 const SPILL = 0.1;
-// build(THREE, pivot, fixed, env) adds the model to pivot (turns with rot) or fixed (does not), and may return tick(t).
+// load() fetches what the model needs (addons, files), at the same time as three itself; its result is build's 5th argument.
+// build(THREE, pivot, fixed, env, loaded) adds the model to pivot (turns with rot) or fixed (does not), and may return tick(t).
 // onReady fires once the first frame is on screen (TreeArt keeps ornaments hidden until then).
-export default function Three3D({ rot, build, onReady }) {
+const loadStage = () => Promise.all([import('three'), import('three/addons/environments/RoomEnvironment.js')]);
+
+// Fetch the 3D code (and model) ahead of time, once the browser is idle, so the first 3D view shows up sooner.
+export function preloadStage(load) {
+  const run = () => Promise.all([loadStage(), load()]).catch(() => {}); // only a head start: Three3D loads and handles errors itself
+  if (!window.requestIdleCallback) { // Safari
+    const id = setTimeout(run, 200);
+    return () => clearTimeout(id);
+  }
+  const id = requestIdleCallback(run, { timeout: 2000 });
+  return () => cancelIdleCallback(id);
+}
+
+export default function Three3D({ rot, load, build, onReady }) {
   const box = useRef(null);
   const rotRef = useRef(rot);
   rotRef.current = rot;
@@ -20,6 +34,7 @@ export default function Three3D({ rot, build, onReady }) {
     let fixed;
     let env;
     let ro;
+    let io;
     let disposed = false;
     // renderer.dispose() frees none of these; without this every 2D/3D switch leaks GPU memory.
     const free = () =>
@@ -31,8 +46,7 @@ export default function Three3D({ rot, build, onReady }) {
         }
       }));
     (async () => {
-      const THREE = await import('three');
-      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const [[THREE, { RoomEnvironment }], loaded] = await Promise.all([loadStage(), load()]);
       if (disposed) return;
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -45,7 +59,7 @@ export default function Three3D({ rot, build, onReady }) {
 
       pivot = new THREE.Group();
       fixed = new THREE.Group();
-      const tick = await build(THREE, pivot, fixed, env);
+      const tick = await build(THREE, pivot, fixed, env, loaded);
       if (disposed) return free(); // unmounted while building; cleanup already disposed the renderer and env
       const el = box.current;
       el.appendChild(renderer.domElement);
@@ -86,18 +100,22 @@ export default function Three3D({ rot, build, onReady }) {
         renderer.render(scene, camera);
       };
       renderer.setAnimationLoop(frame);
+      // No drawing while scrolled out of view. Motion is a function of the clock, so it resumes as if it never stopped.
+      io = new IntersectionObserver((entries) => renderer.setAnimationLoop(entries.at(-1).isIntersecting ? frame : null), { rootMargin: '100px' });
+      io.observe(el);
       requestAnimationFrame(() => !disposed && readyRef.current?.());
     })().catch(() => !disposed && readyRef.current?.()); // no WebGL etc.: still show the ornaments
     return () => {
       disposed = true;
       renderer?.setAnimationLoop(null);
       ro?.disconnect();
+      io?.disconnect();
       free();
       env?.dispose();
       renderer?.dispose();
       renderer?.domElement.remove();
     };
-  }, [build]);
+  }, [load, build]);
 
   return <div ref={box} className="three3d" aria-hidden />;
 }

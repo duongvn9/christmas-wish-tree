@@ -18,27 +18,53 @@ export default function Music() {
     const start = (e) => {
       if (e.target.closest?.('.music-btn')) return; // the button handles its own tap
       stop();
-      audio.current.play().then(() => setOn(true), () => {});
+      audio.current.play().catch(() => {});
     };
     const stop = () => ['pointerup', 'keydown'].forEach((t) => window.removeEventListener(t, start));
     ['pointerup', 'keydown'].forEach((t) => window.addEventListener(t, start));
     return stop;
   }, []);
 
+  // Silent while the page is out of sight (other tab or app, locked phone), then picks up where it was.
+  // Not the visitor's choice, so OFF is left alone.
+  useEffect(() => {
+    const a = audio.current;
+    let resume = false;
+    const hide = () => {
+      if (a.paused) return;
+      resume = true;
+      a.pause();
+    };
+    const show = () => {
+      if (!resume || document.hidden) return;
+      resume = false;
+      a.play().catch(() => {}); // refused by the browser: the button already shows "off"
+    };
+    const onVisibility = () => (document.hidden ? hide() : show());
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', show);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', show);
+    };
+  }, []);
+
   const toggle = () => {
     if (on) {
       audio.current.pause();
       localStorage.setItem(OFF, '1');
-      setOn(false);
     } else {
       localStorage.removeItem(OFF);
-      audio.current.play().then(() => setOn(true), () => {});
+      audio.current.play().catch(() => {});
     }
   };
 
   return (
     <>
-      <audio ref={audio} src="/music/o-holy-night.m4a" loop preload="none" />
+      {/* The button follows the player itself, so it is right however the music starts or stops. */}
+      <audio ref={audio} src="/music/o-holy-night.m4a" loop preload="none" onPlaying={() => setOn(true)} onPause={() => setOn(false)} />
       <button type="button" className="icon-btn music-btn" onClick={toggle} aria-label={on ? 'Tắt nhạc' : 'Bật nhạc'} aria-pressed={on}>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           <path fillRule="evenodd" clipRule="evenodd" d={SPEAKER} />

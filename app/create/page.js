@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSession } from '../../lib/session';
 import WizardHeader from '../components/WizardHeader';
 import GoogleSignIn from '../components/GoogleSignIn';
+import PageFade from '../components/PageFade';
 import CreateWizard from './CreateWizard';
 
 export const metadata = { title: 'Cây mới · Cây Lời Chúc' };
@@ -15,14 +16,16 @@ export default async function CreatePage({ searchParams }) {
   if (me && next) redirect(next);
   if (!me) {
     return (
-      <div className="wizard">
-        <WizardHeader title={next ? 'Đăng nhập' : 'Cây mới'} step={0} total={4} closeHref="/" />
-        <div className="wiz-body sign-in">
-          <h2 className="step-title">{next ? 'Đăng nhập để xem cây của bạn' : 'Đăng nhập để tạo cây'}</h2>
-          <GoogleSignIn next={next} />
+      <PageFade>
+        <div className="wizard">
+          <WizardHeader title={next ? 'Đăng nhập' : 'Cây mới'} step={0} total={4} closeHref="/" />
+          <div className="wiz-body sign-in">
+            <h2 className="step-title">{next ? 'Đăng nhập để xem cây của bạn' : 'Đăng nhập để tạo cây'}</h2>
+            <GoogleSignIn next={next} />
+          </div>
         </div>
-      </div>
+      </PageFade>
     );
   }
-  return <CreateWizard initialStyle={style} initialName={me.name?.slice(0, 30) ?? ''} />;
+  return <PageFade><CreateWizard initialStyle={style} initialName={me.name?.slice(0, 30) ?? ''} /></PageFade>;
 }

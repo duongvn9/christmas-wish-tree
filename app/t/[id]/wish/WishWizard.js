@@ -1,8 +1,8 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { addWish } from '../../../actions';
 import { ORNAMENTS, PROMPTS } from '../../../catalog';
-import TreeArt from '../../../components/TreeArt';
+import TreeArt, { preload3D } from '../../../components/TreeArt';
 import WizardHeader from '../../../components/WizardHeader';
 import Icon from '../../../components/Icon';
 import Arrow from '../../../components/Arrow';
@@ -15,6 +15,7 @@ export default function WishWizard({ tree }) {
   const [hide, setHide] = useState(false);
   const [isPublic, setPublic] = useState(false);
   const [state, action, pending] = useActionState(addWish.bind(null, tree.id), null);
+  useEffect(() => preload3D(tree.style), [tree.style]); // for the preview in step 2, while the wish is being written
   const treeHref = `/t/${tree.id}`;
   const ready = message.trim() && author.trim();
 

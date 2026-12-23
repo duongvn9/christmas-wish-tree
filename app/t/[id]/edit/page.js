@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import sql from '../../../../lib/db';
 import { getSession } from '../../../../lib/session';
 import { updateTree } from '../../../actions';
+import PageFade from '../../../components/PageFade';
 import CreateWizard from '../../../create/CreateWizard';
 
 export const metadata = { title: 'Sửa cây · Cây Lời Chúc' };
@@ -14,9 +15,11 @@ export default async function EditTreePage({ params }) {
   const me = await getSession();
   if (!me || me.uid !== tree.owner_uid) redirect(`/t/${id}`);
   return (
-    <CreateWizard
-      tree={{ id: tree.id, name: tree.name, style: tree.style, topper: tree.topper, scene: tree.scene }}
-      action={updateTree.bind(null, tree.id)}
-    />
+    <PageFade>
+      <CreateWizard
+        tree={{ id: tree.id, name: tree.name, style: tree.style, topper: tree.topper, scene: tree.scene }}
+        action={updateTree.bind(null, tree.id)}
+      />
+    </PageFade>
   );
 }

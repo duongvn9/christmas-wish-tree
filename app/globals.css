@@ -59,6 +59,21 @@ button { font: inherit; }
 body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; music keeps playing */
 .btn:not(:disabled):hover .arrow { transform: translateX(3px); }
 
+/* ---------- Page changes ---------- */
+/* Crossfade set up by PageFade.js. Browsers without view transitions just switch pages. */
+::view-transition { pointer-events: none; } /* taps during the fade reach the new page */
+::view-transition-old(.page) { animation: page-fade 0.15s ease-out reverse both; }
+::view-transition-new(.page) { animation: page-fade 0.2s ease-out both; }
+@keyframes page-fade { from { opacity: 0; } }
+.page-loading { min-height: 100svh; display: flex; }
+/* Appears late, so quick loads show no flicker. */
+.page-loading .icon { width: 64px; margin: auto; animation: page-fade 0.3s 0.15s both, loading-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes loading-pulse { from { transform: scale(0.92); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .page-loading .icon { animation: none; }
+}
+
 /* ---------- Scenes ---------- */
 .scene { position: relative; overflow: hidden; isolation: isolate; }
 .scene-bg { position: absolute; inset: 0; z-index: -1; }
@@ -116,7 +131,10 @@ body:has(.wizard) .music-btn { display: none; } /* wizards fill the screen; musi
   font-size: max(10px, 3.4cqw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .orn.static { cursor: default; z-index: 3; }
-.stage.v3d .orn .e { width: 9.5cqw; }
+/* 3D: every ornament moves on every frame, and the GPU would re-blur a drop-shadow for each one (15 fps with 150 wishes).
+   The same shadow comes as an image instead (scripts/ornament-shadows.mjs), reaching 40% of the icon's width past each edge.
+   The padding makes room for it and the margin takes that room back, so the layout is the same as without. */
+.stage.v3d .orn .e { width: 17.1cqw; padding: 3.8cqw; margin: -3.8cqw; background: var(--shadow) center / 100% 100% no-repeat; filter: none; pointer-events: none; }
 .orn.side .lbl { visibility: hidden; }
 
 /* ---------- Tree page ---------- */

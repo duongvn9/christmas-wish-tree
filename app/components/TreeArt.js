@@ -3,8 +3,12 @@ import { useEffect, useState } from 'react';
 import { TREE_STYLES } from '../catalog';
 import Topper from './Topper';
 import Icon from './Icon';
-import Snowman3D from './Snowman3D';
-import Tree3D from './Tree3D';
+import Snowman3D, { loadSnowman } from './Snowman3D';
+import Tree3D, { loadTree } from './Tree3D';
+import { preloadStage } from './Three3D';
+
+// Head start on the 3D view for pages that show it a step later. Returns a cancel function, for useEffect.
+export const preload3D = (style) => preloadStage(style === 'snowman' ? loadSnowman : loadTree);
 
 // 2D trees are painted images (public/trees/tree-<style>.webp, 3:4) fitted to the cone Tree.js's ornament math
 // relies on: apex at 10% from the top, base at 87.5% with half-width 45% (hem tips reach 90%).

@@ -244,10 +244,11 @@ function buildTrain(THREE, group, env, RoundedBoxGeometry) {
   };
 }
 
+export const loadTree = () => import('three/addons/geometries/RoundedBoxGeometry.js');
+
 const builds = {};
 const buildFor = (s) =>
-  (builds[s.id] ??= async (THREE, pivot, fixed, env) => {
-    const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+  (builds[s.id] ??= (THREE, pivot, fixed, env, { RoundedBoxGeometry }) => {
     const rand = rng(7);
     const dark = new THREE.Color(s.dark);
     const light = new THREE.Color(s.light);
@@ -337,5 +338,5 @@ const buildFor = (s) =>
   });
 
 export default function Tree3D({ style, rot, onReady }) {
-  return <Three3D rot={rot} build={buildFor(style)} onReady={onReady} />;
+  return <Three3D rot={rot} load={loadTree} build={buildFor(style)} onReady={onReady} />;
 }

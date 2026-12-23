@@ -170,7 +170,8 @@ export default function Tree({ tree, wishes, isOwner, signedIn, initialView, sen
                   onClick={() => !drag.current.moved && setOpen(w)}
                   aria-label={`Lời chúc từ ${w.author}`}
                 >
-                  <Icon e={w.ornament} className="e" />
+                  {/* The shadow sits behind the animated SVG as a ready-made image, only shown in 3D (.v3d in globals.css). */}
+                  <Icon e={w.ornament} className="e" style={{ '--shadow': `url(/ornaments/shadows/${w.ornament.slice(4)}.webp)` }} />
                   <span className="lbl">{w.author}</span>
                 </button>
               );

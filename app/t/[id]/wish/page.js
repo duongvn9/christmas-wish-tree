@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import sql from '../../../../lib/db';
+import PageFade from '../../../components/PageFade';
 import WishWizard from './WishWizard';
 
 // Metadata and the page share one query per request.
@@ -16,5 +17,5 @@ export default async function WishPage({ params }) {
   const { id } = await params;
   const tree = await getTree(id);
   if (!tree) notFound();
-  return <WishWizard tree={{ ...tree }} />;
+  return <PageFade><WishWizard tree={{ ...tree }} /></PageFade>;
 }

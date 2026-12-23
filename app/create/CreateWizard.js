@@ -7,7 +7,7 @@ import { ORNAMENTS, SCENES, TOPPER_ART, TOPPERS, TREE_STYLES } from '../catalog'
 import Icon from '../components/Icon';
 import Scene from '../components/Scene';
 import Topper from '../components/Topper';
-import TreeArt from '../components/TreeArt';
+import TreeArt, { preload3D } from '../components/TreeArt';
 import WizardHeader from '../components/WizardHeader';
 import Arrow from '../components/Arrow';
 
@@ -53,6 +53,9 @@ export default function CreateWizard({ initialStyle, initialName = '', tree, act
   const setCharm = (f) => setCharmI((c) => c.map((v, i) => (i === arm ? f(v) : v)));
   const charms = charmI.map((i) => ORNAMENTS[i].emoji).join(',');
   const scene = SCENES[sceneI];
+  // Step 1 only asks for a name: use that time to fetch the 3D view of step 2.
+  const firstStyle = useRef(style.id);
+  useEffect(() => preload3D(firstStyle.current), []);
   const thumbRow = useRef(null);
   // Keep the picked thumbnail in view when the carousel arrows move past the visible ones.
   useEffect(() => { thumbRow.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [styleI, sceneI, step]);

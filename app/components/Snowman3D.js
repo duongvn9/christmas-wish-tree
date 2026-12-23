@@ -7,13 +7,17 @@ import { contactShadow, rng, sparkles } from './Tree3D';
 // Normalized to height 1 with feet at y=0: head top ≈14% from the box top, feet ≈94%. Tree.js's SNOWMAN profile relies on this.
 const FACE_OFFSET = -Math.PI / 2; // radians to turn the model so its face points at the camera when rot = 0
 
+// A fresh model each time: build() edits it in place and Three3D disposes it.
+export const loadSnowman = () =>
+  Promise.all([
+    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().loadAsync('/models/snowman/scene.gltf')).then((gltf) => gltf.scene),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+    import('three/addons/math/MeshSurfaceSampler.js'),
+  ]);
+
 // Softer than the low-poly original: smooth-shaded round parts, powdery snow with a cool sheen,
 // a knit-looking scarf, a snow drift at the feet and twinkling frost glints.
-async function build(THREE, pivot, fixed, env, setCharm) {
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
-  const { MeshSurfaceSampler } = await import('three/addons/math/MeshSurfaceSampler.js');
-  const model = (await new GLTFLoader().loadAsync('/models/snowman/scene.gltf')).scene;
+function build(THREE, pivot, fixed, env, [model, { mergeVertices }, { MeshSurfaceSampler }], setCharm) {
   const b = new THREE.Box3().setFromObject(model);
   const size = b.getSize(new THREE.Vector3());
   const c = b.getCenter(new THREE.Vector3());
@@ -163,7 +167,8 @@ function addCharms(THREE, pivot, model, setCharm) {
   };
   let last, angle, w = 0;
   return (t, a) => {
-    const dt = last === undefined ? 0 : Math.min(1 / 30, (t - last) / 1000); // long gaps (hidden tab) must not kick
+    const gap = t - last > 250; // hidden tab or scrolled away: the turn made meanwhile must not kick the charms
+    const dt = last === undefined || gap ? 0 : Math.min(1 / 30, (t - last) / 1000);
     last = t;
     if (!dt) return void (angle = a);
     const wRaw = (a - angle) / dt;
@@ -263,11 +268,11 @@ export default function Snowman3D({ rot, onReady, charm }) {
   const setCharm = useRef(null);
   const charmRef = useRef(charm);
   charmRef.current = charm;
-  const make = useCallback(async (...args) => {
-    const tick = await build(...args, setCharm);
+  const make = useCallback((...args) => {
+    const tick = build(...args, setCharm);
     setCharm.current?.(charmRef.current);
     return tick;
   }, []);
   useEffect(() => setCharm.current?.(charm), [charm]);
-  return <Three3D rot={rot} build={make} onReady={onReady} />;
+  return <Three3D rot={rot} load={loadSnowman} build={make} onReady={onReady} />;
 }
